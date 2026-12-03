@@ -309,8 +309,10 @@ fun Hint(text: String) {
 @Composable
 fun EmptyState(icon: ImageVector, title: String, text: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(64.dp).clip(CircleShape).background(tokens.accentSoft), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = tokens.accent, modifier = Modifier.size(30.dp))
+        Box(Modifier.size(84.dp).clip(CircleShape).background(tokens.accentSoft), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(56.dp).clip(CircleShape).background(tokens.accent), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = if (tokens.dark) Color(0xFF10131D) else Color.White, modifier = Modifier.size(26.dp))
+            }
         }
         Text(title, style = MaterialTheme.typography.titleMedium, color = tokens.textPrimary, textAlign = TextAlign.Center)
         Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)

@@ -11,6 +11,7 @@ import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.ui.draganddrop.mimeTypes
 import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -19,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
@@ -206,6 +208,19 @@ fun ResultFiles(files: List<File>) {
         val f = pending; if (u != null && f != null) { Files.writeTo(ctx, f, u); toast(ctx, "تم الحفظ") }
     }
     Panel("الناتج (${files.size})", Modifier.testTag("results")) {
+        // Success banner: what came out and how big it is.
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.m)).background(Brand.Mint.copy(alpha = 0.12f)).padding(10.dp).testTag("resultBanner"),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(Brand.Mint), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+            Column {
+                Text("تم بنجاح", style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = tokens.textPrimary)
+                Text("${if (files.size == 1) "ملف واحد" else "${files.size} ملفات"} • ${Files.human(files.sumOf { it.length() })}", style = MaterialTheme.typography.bodySmall, color = tokens.textSecondary)
+            }
+        }
         files.take(60).forEach { f ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.CheckCircle, null, tint = Brand.Mint, modifier = Modifier.size(20.dp))

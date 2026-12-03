@@ -267,7 +267,11 @@ fun ago(t: Long): String {
 @Composable
 fun CategoryScreen(id: String, open: (String) -> Unit, back: () -> Unit) {
     val c = Tools.categories.firstOrNull { it.id == id }
-    val all = if (c == null) emptyList() else Tools.inCat(c.id)
+    // Your favourites first, then what you used lately, then the rest in their usual order.
+    val used = Store.recents.map { it.tool }
+    val all = if (c == null) emptyList() else Tools.inCat(c.id).withIndex().sortedBy { (i, t) ->
+        if (t.id in Store.favorites) -2000 + i else used.indexOf(t.id).let { u -> if (u >= 0) -1000 + u else i }
+    }.map { it.value }
     var query by rememberSaveable { mutableStateOf("") }
     val q = query.trim()
     val tools = if (q.isEmpty()) all else all.filter { it.title.contains(q, true) || it.sub.contains(q, true) }
