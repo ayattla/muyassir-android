@@ -115,7 +115,7 @@ fun Modifier.cardSurface(radius: androidx.compose.ui.unit.Dp = Radius.l): Modifi
 
 /** Press feedback: a quick scale-down while pressed (instant when the system turns animations off). */
 @Composable
-fun Modifier.pressable(onClick: () -> Unit, onLong: (() -> Unit)? = null): Modifier {
+fun Modifier.pressable(onLong: (() -> Unit)? = null, onClick: () -> Unit): Modifier {
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.97f else 1f, label = "press")
@@ -262,7 +262,7 @@ fun ToolTile(tool: Tool, modifier: Modifier = Modifier, compact: Boolean = false
         return
     }
     Column(
-        modifier.fillMaxWidth().heightIn(min = 152.dp).cardSurface().pressable(onClick, onLong = { Store.toggleFavorite(tool.id) }).padding(horizontal = Space.m, vertical = Space.l),
+        modifier.fillMaxWidth().heightIn(min = 152.dp).cardSurface().pressable(onLong = { Store.toggleFavorite(tool.id) }, onClick = onClick).padding(horizontal = Space.m, vertical = Space.l),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(contentAlignment = Alignment.TopEnd) {
