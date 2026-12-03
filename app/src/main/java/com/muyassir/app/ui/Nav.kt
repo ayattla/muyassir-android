@@ -58,7 +58,7 @@ fun AppNav(startTool: String? = null, startCat: String? = null, startTab: String
     fun go(r: String) = nav.navigate(r) { popUpTo(nav.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true }
     val openTool: (String) -> Unit = { nav.navigate("tool/$it") }
 
-    CompositionLocalProvider(LocalWide provides wide) {
+    CompositionLocalProvider(LocalWide provides wide, LocalOpenTool provides openTool) {
         Row(Modifier.fillMaxSize()) {
             if (wide && top) NavigationRail(containerColor = tokens.surface, header = { LogoMark(40.dp_()) }) {
                 Spacer(Modifier.weight(1f))

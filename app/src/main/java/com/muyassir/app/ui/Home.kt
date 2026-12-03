@@ -12,6 +12,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -266,7 +267,10 @@ fun ago(t: Long): String {
 @Composable
 fun CategoryScreen(id: String, open: (String) -> Unit, back: () -> Unit) {
     val c = Tools.categories.firstOrNull { it.id == id }
-    val tools = if (c == null) emptyList() else Tools.inCat(c.id)
+    val all = if (c == null) emptyList() else Tools.inCat(c.id)
+    var query by rememberSaveable { mutableStateOf("") }
+    val q = query.trim()
+    val tools = if (q.isEmpty()) all else all.filter { it.title.contains(q, true) || it.sub.contains(q, true) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -284,16 +288,30 @@ fun CategoryScreen(id: String, open: (String) -> Unit, back: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(Space.m), verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 if (c != null) item(span = { GridItemSpan(maxLineSpan) }) {
-                    Column(Modifier.fillMaxWidth().padding(vertical = Space.m), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(64.dp).clip(RoundedCornerShape(20.dp)).background(tone(c.color)), contentAlignment = Alignment.Center) {
-                            Icon(c.icon, null, tint = if (tokens.dark) Color(0xFF10131D) else Color.White, modifier = Modifier.size(32.dp))
+                    Column(Modifier.fillMaxWidth().padding(top = Space.s, bottom = Space.xs), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+                        val on = if (tokens.dark) Color(0xFF10131D) else Color.White
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.xl)).background(tone(c.color)).padding(Space.l),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            Box(Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.95f)), contentAlignment = Alignment.Center) {
+                                Icon(c.icon, null, tint = c.color, modifier = Modifier.size(30.dp))
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(c.blurb, style = MaterialTheme.typography.titleSmall, color = on)
+                                Text("${all.size} أداة", style = MaterialTheme.typography.labelLarge, color = c.color,
+                                    modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.95f)).padding(horizontal = 10.dp, vertical = 3.dp))
+                            }
                         }
-                        Text(c.blurb, style = MaterialTheme.typography.bodyMedium, color = tokens.textSecondary, textAlign = TextAlign.Center)
-                        Text("${tools.size} أداة", style = MaterialTheme.typography.labelLarge, color = tone(c.color),
-                            modifier = Modifier.clip(CircleShape).background(toneSoft(c.color)).padding(horizontal = 12.dp, vertical = 4.dp))
+                        OutlinedTextField(
+                            query, { query = it }, Modifier.fillMaxWidth().testTag("catFilter"), singleLine = true, shape = RoundedCornerShape(13.dp),
+                            placeholder = { Text("ابحث في ${c.title}", style = MaterialTheme.typography.bodyMedium) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                            trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "مسح البحث") } },
+                        )
                     }
                 }
-                if (tools.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { EmptyState(Icons.Rounded.Category, "لا توجد أدوات هنا", "ارجع إلى الرئيسية واختر قسما آخر.") }
+                if (tools.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { EmptyState(Icons.Rounded.Category, if (q.isEmpty()) "لا توجد أدوات هنا" else "ما لقينا أداة بهذا الاسم", if (q.isEmpty()) "ارجع إلى الرئيسية واختر قسما آخر." else "جرب كلمة ثانية أو امسح البحث.") }
                 items(tools, key = { it.id }) { t -> ToolTile(t) { open(t.id) } }
             }
         }

@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.muyassir.app.ui
 
 import android.content.ClipData
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -37,7 +39,11 @@ import androidx.compose.ui.unit.dp
 import com.muyassir.app.core.Store
 import com.muyassir.app.core.Tool
 import com.muyassir.app.core.Tools
+import androidx.compose.foundation.combinedClickable
 import java.util.Locale
+
+/** Opens a tool from any screen (provided by the nav host). */
+val LocalOpenTool = androidx.compose.runtime.staticCompositionLocalOf<(String) -> Unit> { {} }
 
 /** Frame shared by every tool: centred title bar, a centred header that names the tool, then the tool's content. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,13 +73,19 @@ fun ToolScreen(tool: Tool, onBack: () -> Unit, scroll: Boolean = true, content: 
                     .padding(horizontal = Space.l, vertical = Space.s),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
-                Column(Modifier.fillMaxWidth().padding(bottom = Space.xs), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(toneSoft(Tools.colorOf(tool))), contentAlignment = Alignment.Center) {
-                        Icon(tool.icon, null, tint = c, modifier = Modifier.size(26.dp))
+                // Hero band in the category colour.
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.l)).background(c).padding(Space.m),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(15.dp)).background(Color.White.copy(alpha = 0.95f)), contentAlignment = Alignment.Center) {
+                        Icon(tool.icon, null, tint = Tools.colorOf(tool), modifier = Modifier.size(24.dp))
                     }
-                    Text(tool.sub, style = MaterialTheme.typography.bodyMedium, color = tokens.textSecondary, textAlign = TextAlign.Center)
+                    Text(tool.sub, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                        color = if (tokens.dark) Color(0xFF10131D) else Color.White, modifier = Modifier.weight(1f))
                 }
                 content()
+                RelatedTools(tool)
                 Spacer(Modifier.height(Space.xxl))
             }
         }
@@ -103,11 +115,30 @@ fun Modifier.cardSurface(radius: androidx.compose.ui.unit.Dp = Radius.l): Modifi
 
 /** Press feedback: a quick scale-down while pressed (instant when the system turns animations off). */
 @Composable
-fun Modifier.pressable(onClick: () -> Unit): Modifier {
+fun Modifier.pressable(onClick: () -> Unit, onLong: (() -> Unit)? = null): Modifier {
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.97f else 1f, label = "press")
-    return this.graphicsLayer { scaleX = scale; scaleY = scale }.clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), onClick = onClick)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    return this.graphicsLayer { scaleX = scale; scaleY = scale }.combinedClickable(
+        interactionSource = src, indication = androidx.compose.material3.ripple(), onClick = onClick,
+        onLongClick = onLong?.let { f -> { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); f() } },
+        onLongClickLabel = if (onLong != null) "إضافة إلى المفضلة أو إزالتها" else null,
+    )
+}
+
+/** «جرب أيضا»: three more tools from the same section, shown under every tool. */
+@Composable
+fun RelatedTools(tool: Tool) {
+    val open = LocalOpenTool.current
+    val all = remember(tool.id) { Tools.inCat(tool.cats.first()).filter { it.id != tool.id } }
+    if (all.isEmpty()) return
+    val start = remember(tool.id) { Math.floorMod(tool.id.sumOf { it.code }, all.size) }
+    val pick = (0 until minOf(3, all.size)).map { all[(start + it) % all.size] }
+    Column(Modifier.fillMaxWidth().padding(top = Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        Text("جرب أيضا", style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = tokens.textPrimary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        pick.forEach { t -> ToolTile(t, compact = true, modifier = Modifier.testTag("related-${t.id}")) { open(t.id) } }
+    }
 }
 
 @Composable
@@ -221,8 +252,8 @@ fun ToolTile(tool: Tool, modifier: Modifier = Modifier, compact: Boolean = false
             modifier.fillMaxWidth().cardSurface(Radius.m).pressable(onClick).padding(horizontal = Space.m, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(toneSoft(base)), contentAlignment = Alignment.Center) {
-                Icon(tool.icon, null, tint = c, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(c), contentAlignment = Alignment.Center) {
+                Icon(tool.icon, null, tint = if (tokens.dark) Color(0xFF10131D) else Color.White, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(Space.m))
             Text(tool.title, style = MaterialTheme.typography.titleSmall, color = tokens.textPrimary, maxLines = 1, modifier = Modifier.weight(1f))
@@ -231,14 +262,17 @@ fun ToolTile(tool: Tool, modifier: Modifier = Modifier, compact: Boolean = false
         return
     }
     Column(
-        modifier.fillMaxWidth().heightIn(min = 148.dp).cardSurface().pressable(onClick).padding(horizontal = Space.m, vertical = Space.l),
+        modifier.fillMaxWidth().heightIn(min = 152.dp).cardSurface().pressable(onClick, onLong = { Store.toggleFavorite(tool.id) }).padding(horizontal = Space.m, vertical = Space.l),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(toneSoft(base)), contentAlignment = Alignment.Center) {
-            Icon(tool.icon, null, tint = c, modifier = Modifier.size(24.dp))
+        Box(contentAlignment = Alignment.TopEnd) {
+            Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(c), contentAlignment = Alignment.Center) {
+                Icon(tool.icon, null, tint = if (tokens.dark) Color(0xFF10131D) else Color.White, modifier = Modifier.size(26.dp))
+            }
+            if (tool.id in Store.favorites) Icon(Icons.Rounded.Star, null, tint = Brand.Saffron, modifier = Modifier.offset(x = 10.dp, y = (-8).dp).size(16.dp))
         }
         Spacer(Modifier.height(2.dp))
-        Text(tool.title, style = MaterialTheme.typography.titleSmall, color = tokens.textPrimary, textAlign = TextAlign.Center, maxLines = 2)
+        Text(tool.title, style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = tokens.textPrimary, textAlign = TextAlign.Center, maxLines = 2)
         Text(tool.sub, style = MaterialTheme.typography.bodySmall, color = tokens.textSecondary, textAlign = TextAlign.Center, maxLines = 2)
     }
 }

@@ -14,8 +14,8 @@ class MuyassirApp : Application() {
             NotificationChannel(CHANNEL, "التذكيرات", NotificationManager.IMPORTANCE_HIGH)
         )
         // Temporary files policy: outputs older than 24 hours and all cached inputs are removed at launch.
-        Files.cleanOld(this)
-        com.muyassir.app.core.Incoming.clean(this)
+        // Off the launch path: nothing on the first screen depends on it.
+        Thread { runCatching { Files.cleanOld(this); com.muyassir.app.core.Incoming.clean(this) } }.start()
     }
 
     companion object { const val CHANNEL = "reminders" }
