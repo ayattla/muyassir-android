@@ -120,7 +120,7 @@ fun SearchScreen(open: (String) -> Unit, openAssistant: () -> Unit) {
 
 @Composable
 private fun AssistantPromo(openAssistant: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = Space.m).clip(RoundedCornerShape(Radius.l)).background(tokens.accentSoft).pressable(openAssistant).padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = Space.m).clip(RoundedCornerShape(Radius.l)).background(tokens.accentSoft).pressable(onClick = openAssistant).padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.AutoAwesome, null, tint = tokens.accent)
         Spacer(Modifier.width(Space.m))
         Column(Modifier.weight(1f)) {

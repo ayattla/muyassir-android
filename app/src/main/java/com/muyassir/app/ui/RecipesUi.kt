@@ -26,7 +26,7 @@ import com.muyassir.app.core.Tool
 /** A recipe card: title, the chain of steps, and a run button. */
 @Composable
 fun RecipeCard(r: Recipes.Recipe, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.fillMaxWidth().cardSurface(Radius.m).pressable(onClick).padding(Space.m).testTag("recipe-${r.id}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier.fillMaxWidth().cardSurface(Radius.m).pressable(onClick = onClick).padding(Space.m).testTag("recipe-${r.id}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(tokens.accentSoft), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.AutoMode, null, tint = tokens.accent, modifier = Modifier.size(20.dp))

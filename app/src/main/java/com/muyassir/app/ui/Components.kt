@@ -249,7 +249,7 @@ fun ToolTile(tool: Tool, modifier: Modifier = Modifier, compact: Boolean = false
     val base = Tools.colorOf(tool); val c = tone(base)
     if (compact) {
         Row(
-            modifier.fillMaxWidth().cardSurface(Radius.m).pressable(onClick).padding(horizontal = Space.m, vertical = 10.dp),
+            modifier.fillMaxWidth().cardSurface(Radius.m).pressable(onClick = onClick).padding(horizontal = Space.m, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(c), contentAlignment = Alignment.Center) {

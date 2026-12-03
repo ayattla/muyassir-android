@@ -153,14 +153,14 @@ private fun Greeting() {
 @Composable
 private fun SearchEntry(openSearch: () -> Unit, openAssistant: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(56.dp).cardSurface(Radius.l).pressable(openSearch).semantics { contentDescription = "بحث" }.padding(start = Space.l, end = 6.dp),
+        Modifier.fillMaxWidth().height(56.dp).cardSurface(Radius.l).pressable(onClick = openSearch).semantics { contentDescription = "بحث" }.padding(start = Space.l, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Rounded.Search, null, tint = tokens.textTertiary)
         Spacer(Modifier.width(Space.m))
         Text("ابحث بالاسم أو الوظيفة: تصغير ملف، دمج…", style = MaterialTheme.typography.bodyMedium, color = tokens.textTertiary, maxLines = 1, modifier = Modifier.weight(1f))
         Box(
-            Modifier.clip(RoundedCornerShape(Radius.s)).background(tokens.accentSoft).pressable(openAssistant).padding(horizontal = 10.dp, vertical = 8.dp),
+            Modifier.clip(RoundedCornerShape(Radius.s)).background(tokens.accentSoft).pressable(onClick = openAssistant).padding(horizontal = 10.dp, vertical = 8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.AutoAwesome, null, tint = tokens.accent, modifier = Modifier.size(16.dp))
@@ -189,7 +189,7 @@ private fun FeaturedCard(id: String, onClick: () -> Unit) {
     val t = Tools.byId[id] ?: return
     val base = Tools.colorOf(t)
     Column(
-        Modifier.fillMaxWidth().height(132.dp).cardSurface().pressable(onClick).padding(Space.m),
+        Modifier.fillMaxWidth().height(132.dp).cardSurface().pressable(onClick = onClick).padding(Space.m),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Box(Modifier.size(50.dp).clip(RoundedCornerShape(16.dp)).background(toneSoft(base)), contentAlignment = Alignment.Center) {
@@ -205,7 +205,7 @@ private fun FeaturedCard(id: String, onClick: () -> Unit) {
 private fun CategoryCard(c: Category, onClick: () -> Unit) {
     val n = Tools.inCat(c.id).size
     Column(
-        Modifier.fillMaxWidth().height(164.dp).cardSurface().pressable(onClick).padding(Space.m),
+        Modifier.fillMaxWidth().height(164.dp).cardSurface().pressable(onClick = onClick).padding(Space.m),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(tone(c.color)), contentAlignment = Alignment.Center) {
@@ -224,7 +224,7 @@ private fun CategoryCard(c: Category, onClick: () -> Unit) {
 
 @Composable
 fun ActivityRow(icon: ImageVector, color: Color, title: String, detail: String, time: String, action: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().cardSurface(Radius.m).pressable(onClick).padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().cardSurface(Radius.m).pressable(onClick = onClick).padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(toneSoft(color)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = tone(color), modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(Space.m))
         Column(Modifier.weight(1f)) {

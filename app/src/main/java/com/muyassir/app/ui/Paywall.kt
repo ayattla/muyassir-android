@@ -190,7 +190,7 @@ private fun PlanCard(p: Billing.Plan, selected: Boolean, save: Int, onClick: () 
     val border = if (selected) tokens.accent else tokens.border
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.l)).background(if (selected) tokens.accentSoft else tokens.surface)
-            .border(if (selected) 2.dp else 1.dp, border, RoundedCornerShape(Radius.l)).pressable(onClick).padding(Space.l)
+            .border(if (selected) 2.dp else 1.dp, border, RoundedCornerShape(Radius.l)).pressable(onClick = onClick).padding(Space.l)
             .semantics { role = Role.RadioButton; this.selected = selected }.testTag("plan-${p.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
