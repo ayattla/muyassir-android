@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.ui.draganddrop.mimeTypes
 import androidx.compose.ui.draganddrop.toAndroidDragEvent
@@ -26,6 +28,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.muyassir.app.core.Files
+import com.muyassir.app.core.Incoming
+import com.muyassir.app.core.Tools
 import com.muyassir.app.core.Store
 import com.muyassir.app.core.Tool
 import kotlinx.coroutines.Dispatchers
@@ -182,7 +186,7 @@ fun FileTool(
             val single = inputs.singleOrNull()
             if (single != null && results.size == 1 && results[0].extension.lowercase() in setOf("jpg", "jpeg", "png", "webp") && Files.name(ctx, single).substringAfterLast('.').lowercase() in setOf("jpg", "jpeg", "png", "webp", "heic"))
                 BeforeAfter(single, results[0])
-            ResultFiles(results)
+            ResultFiles(results, exclude = tool.id)
         }
         after()
     }
@@ -201,7 +205,7 @@ fun friendly(t: Throwable): String {
 }
 
 @Composable
-fun ResultFiles(files: List<File>) {
+fun ResultFiles(files: List<File>, exclude: String = "") {
     val ctx = LocalContext.current
     var pending by remember { mutableStateOf<File?>(null) }
     val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { u ->
@@ -242,6 +246,27 @@ fun ResultFiles(files: List<File>) {
             }
         }
         if (files.size == 1 && files[0].extension == "pdf") SecondaryButton("طباعة", Icons.Rounded.Print, Modifier.fillMaxWidth()) { Files.printPdf(ctx, files[0]) }
+        // «كمل على الناتج»: hand the result straight to the next tool.
+        val open = LocalOpenTool.current
+        val uris = remember(files) { files.map { android.net.Uri.fromFile(it) } }
+        val next = remember(files) { Incoming.toolsFor(uris.map { Incoming.kind(it) }.toSet()).filter { it != exclude && it != "zip" }.take(4).mapNotNull { Tools.byId[it] } }
+        if (next.isNotEmpty()) {
+            Text("كمل على الناتج", style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = tokens.textPrimary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                next.forEach { t ->
+                    val bg = tone(Tools.colorOf(t))
+                    Row(
+                        Modifier.clip(CircleShape).background(bg).clickable { Incoming.handTo(uris); open(t.id) }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("next-${t.id}"),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        val fg = if (tokens.dark) Color(0xFF10131D) else Color.White
+                        Icon(t.icon, null, tint = fg, modifier = Modifier.size(16.dp))
+                        Text(t.title, style = MaterialTheme.typography.labelLarge, color = fg)
+                    }
+                }
+            }
+        }
     }
 }
 
