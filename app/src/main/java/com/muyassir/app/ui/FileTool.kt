@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.ui.draganddrop.mimeTypes
@@ -211,7 +212,15 @@ fun ResultFiles(files: List<File>, exclude: String = "") {
     val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { u ->
         val f = pending; if (u != null && f != null) { Files.writeTo(ctx, f, u); toast(ctx, "تم الحفظ") }
     }
-    Panel("الناتج (${files.size})", Modifier.testTag("results")) {
+    // Bring the result into view and confirm with a light tap when it appears.
+    val reveal = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    LaunchedEffect(files) {
+        kotlinx.coroutines.delay(150)
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm)
+        runCatching { reveal.bringIntoView() }
+    }
+    Panel("الناتج (${files.size})", Modifier.testTag("results").bringIntoViewRequester(reveal)) {
         // Success banner: what came out and how big it is.
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.m)).background(Brand.Mint.copy(alpha = 0.12f)).padding(10.dp).testTag("resultBanner"),
