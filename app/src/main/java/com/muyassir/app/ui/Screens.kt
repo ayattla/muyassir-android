@@ -239,6 +239,17 @@ fun ActivityScreen(open: (String) -> Unit) {
                                 Text("${Files.human(f.length())} • ${ago(f.lastModified())}${if (Files.isKept(ctx, f)) " • محفوظ" else " • يحذف بعد 24 ساعة"}", style = MaterialTheme.typography.bodySmall, color = tokens.textTertiary)
                             }
                             if (!Files.isKept(ctx, f)) IconButton(onClick = { Files.keep(ctx, f); refresh++ }) { Icon(Icons.Rounded.PushPin, "إبقاء الملف", tint = tokens.textSecondary) }
+                            Box {
+                                var menu by remember { mutableStateOf(false) }
+                                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.AutoFixHigh, "افتح في أداة", tint = tokens.textSecondary) }
+                                DropdownMenu(menu, { menu = false }) {
+                                    val u = android.net.Uri.fromFile(f)
+                                    com.muyassir.app.core.Incoming.toolsFor(setOf(com.muyassir.app.core.Incoming.kind(u))).filter { it != "zip" }.take(8).mapNotNull { Tools.byId[it] }.forEach { t ->
+                                        DropdownMenuItem(text = { Text(t.title) }, leadingIcon = { Icon(t.icon, null) },
+                                            onClick = { menu = false; com.muyassir.app.core.Incoming.handTo(listOf(u)); open(t.id) })
+                                    }
+                                }
+                            }
                             IconButton(onClick = { addTo = f }) { Icon(Icons.Rounded.CreateNewFolder, "إلى مشروع", tint = tokens.textSecondary) }
                             IconButton(onClick = { Files.open(ctx, f) }) { Icon(Icons.Rounded.OpenInNew, "فتح", tint = tokens.textSecondary) }
                             IconButton(onClick = { Files.share(ctx, listOf(f)) }) { Icon(Icons.Rounded.Share, "مشاركة", tint = tokens.textSecondary) }
