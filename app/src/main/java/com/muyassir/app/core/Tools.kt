@@ -166,6 +166,18 @@ object Tools {
 
     private fun expand(word: String): List<String> = (synonyms[word] ?: synonyms.entries.firstOrNull { (k, _) -> k.length > 2 && (word.startsWith(k) || k.startsWith(word)) }?.value ?: emptyList()) + word
 
+    /** True when [a] and [b] differ by at most one letter (added, removed or changed). */
+    private fun near(a: String, b: String): Boolean {
+        if (kotlin.math.abs(a.length - b.length) > 1 || a.length < 3) return false
+        var i = 0; var j = 0; var edits = 0
+        while (i < a.length && j < b.length) {
+            if (a[i] == b[j]) { i++; j++; continue }
+            if (++edits > 1) return false
+            when { a.length > b.length -> i++; a.length < b.length -> j++; else -> { i++; j++ } }
+        }
+        return edits + (a.length - i) + (b.length - j) <= 1
+    }
+
     /** Instant search by name, purpose or synonym. Exact matches first, then partial matches. */
     fun search(q: String): List<Tool> {
         val n = norm(q.trim()); if (n.isEmpty()) return emptyList()
@@ -173,7 +185,12 @@ object Tools {
         val hay = all.associateWith { t -> norm("${t.title} ${t.sub} ${t.keys} ${t.id.replace('_', ' ')}") }
         fun score(t: Tool): Int {
             val h = hay.getValue(t); var s = 0; var hits = 0
-            words.forEach { w -> val alts = expand(w); if (alts.any { it in h }) { hits++; s += if (alts.any { it in norm(t.title) }) 6 else 3 } }
+            words.forEach { w ->
+                val alts = expand(w)
+                if (alts.any { it in h }) { hits++; s += if (alts.any { it in norm(t.title) }) 6 else 3 }
+                // One typo is forgiven for words of four letters or more.
+                else if (w.length >= 4 && h.split(' ').any { near(it, w) }) { hits++; s += 2 }
+            }
             if (hits == 0) return 0
             if (hits == words.size) s += 10
             if (norm(t.title).startsWith(n)) s += 12
