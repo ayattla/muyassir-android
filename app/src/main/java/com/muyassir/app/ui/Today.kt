@@ -402,8 +402,8 @@ private fun QuickGrid(open: (String) -> Unit, openTools: () -> Unit) {
                             Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { open(t.id) }.padding(vertical = 6.dp).testTag("quick-${t.id}"),
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(toneSoft(c)), contentAlignment = Alignment.Center) {
-                                Icon(t.icon, null, tint = tone(c), modifier = Modifier.size(26.dp))
+                            Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(tone(c)), contentAlignment = Alignment.Center) {
+                                Icon(t.icon, null, tint = if (tokens.dark) Color(0xFF10131D) else Color.White, modifier = Modifier.size(26.dp))
                             }
                             Text(t.title, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2, minLines = 2, color = tokens.textPrimary)
                         }
