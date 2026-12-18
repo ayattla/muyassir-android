@@ -422,3 +422,21 @@ fun ScanTool(t: Tool, back: () -> Unit) {
         if (results.isNotEmpty()) ResultFiles(results)
     }
 }
+
+@Composable
+fun ImgMerge(t: Tool, back: () -> Unit) {
+    val ctx = LocalContext.current
+    var dir by remember { mutableIntStateOf(0) }; var gap by remember { mutableStateOf(true) }
+    FileTool(t, back, IMAGES, true, "اختر الصور بالترتيب", "دمج الصور", options = { ins ->
+        Preview(ins.firstOrNull())
+        Panel {
+            Text("${ins.size} صورة، تدمج بنفس ترتيب اختيارك", style = MaterialTheme.typography.bodyMedium)
+            Segmented(listOf("فوق بعض", "جنب بعض"), dir) { dir = it }
+            SwitchRow("مسافة بيضاء بين الصور", gap) { gap = it }
+        }
+    }) { ins, out, _ ->
+        require(ins.size >= 2) { "اختر صورتين أو أكثر" }
+        val bmp = ImageEngine.merge(ins.map { ImageEngine.load(ctx, it, 3000) }, dir == 0, if (gap) 24 else 0)
+        listOf(ImageEngine.save(bmp, Fmt.JPG, 92, File(out, Files.base(Files.name(ctx, ins[0])) + "-مدمجة.jpg")))
+    }
+}

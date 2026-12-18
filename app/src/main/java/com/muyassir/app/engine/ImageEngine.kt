@@ -59,6 +59,27 @@ object ImageEngine {
         return out
     }
 
+    /** Joins images top to bottom (or side by side) at one common width (or height), on a white background. */
+    fun merge(list: List<Bitmap>, vertical: Boolean, gap: Int): Bitmap {
+        val side = if (vertical) list.minOf { it.width }.coerceIn(400, 2400) else list.minOf { it.height }.coerceIn(400, 2400)
+        val sized = list.map { b -> if (vertical) Bitmap.createScaledBitmap(b, side, (b.height.toLong() * side / b.width).toInt().coerceAtLeast(1), true)
+            else Bitmap.createScaledBitmap(b, (b.width.toLong() * side / b.height).toInt().coerceAtLeast(1), side, true) }
+        val long = sized.sumOf { if (vertical) it.height else it.width } + gap * (sized.size + 1)
+        val k = if (long > 16000) 16000f / long else 1f
+        val w = ((if (vertical) side + 2 * gap else long) * k).toInt().coerceAtLeast(1)
+        val h = ((if (vertical) long else side + 2 * gap) * k).toInt().coerceAtLeast(1)
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(out); c.drawColor(android.graphics.Color.WHITE)
+        val p = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+        var at = gap.toFloat()
+        for (b in sized) {
+            val dst = if (vertical) android.graphics.RectF(gap * k, at * k, (gap + b.width) * k, (at + b.height) * k)
+                else android.graphics.RectF(at * k, gap * k, (at + b.width) * k, (gap + b.height) * k)
+            c.drawBitmap(b, null, dst, p); at += (if (vertical) b.height else b.width) + gap
+        }
+        return out
+    }
+
     fun rotate(b: Bitmap, deg: Float, flipH: Boolean = false, flipV: Boolean = false): Bitmap {
         val m = Matrix().apply { postRotate(deg); if (flipH) postScale(-1f, 1f); if (flipV) postScale(1f, -1f) }
         return Bitmap.createBitmap(b, 0, 0, b.width, b.height, m, true)

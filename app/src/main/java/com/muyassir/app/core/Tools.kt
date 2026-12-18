@@ -61,11 +61,13 @@ object Tools {
         Tool("img_resize", listOf("images"), "تغيير الأبعاد", "بالبكسل أو بالنسبة المئوية", Icons.Rounded.PhotoSizeSelectLarge, "ابعاد مقاس resize"),
         Tool("img_crop", listOf("images"), "قص الصور", "نسب جاهزة أو قص حر", Icons.Rounded.Crop, "قص crop"),
         Tool("img_rotate", listOf("images"), "تدوير وقلب", "تدوير وقلب أفقي وعمودي", Icons.Rounded.RotateRight, "تدوير قلب"),
+        Tool("img_merge", listOf("images", "study"), "دمج الصور في صورة", "لقطات أو صفحات فوق بعض أو جنب بعض", Icons.Rounded.ViewAgenda, "دمج صور لصق تجميع لقطات شاشة collage"),
         Tool("img_enhance", listOf("images"), "تحسين الصور", "إضاءة وتباين وحدة تلقائية", Icons.Rounded.AutoFixHigh, "تحسين جودة سطوع"),
         Tool("img_bg", listOf("images"), "إزالة الخلفية", "على الجهاز، بصيغة PNG شفافة", Icons.Rounded.Layers, "ازالة خلفية"),
         Tool("img_batch", listOf("images"), "معالجة دفعة واحدة", "ضغط وتحجيم وتحويل عشرات الصور", Icons.Rounded.BurstMode, "دفعة جماعي batch"),
         Tool("id_photo", listOf("images"), "صور الوثائق", "مقاسات الجواز والهوية والتأشيرة", Icons.Rounded.Badge, "صورة شخصية جواز هوية"),
         // ---- study ----
+        Tool("citation", listOf("study"), "مولد المراجع", "توثيق كتاب أو موقع أو مقال بنمط APA وMLA", Icons.Rounded.FormatQuote, "مراجع توثيق مصدر بحث apa mla citation"),
         Tool("gpa", listOf("study"), "حاسبة المعدل", "فصلي وتراكمي، من 5 أو من 4", Icons.Rounded.Grade, "معدل gpa تراكمي"),
         Tool("percent", listOf("study", "calc"), "النسب والدرجات", "النسبة المئوية والتقدير", Icons.Rounded.Percent, "نسبة مئوية درجة"),
         Tool("timetable", listOf("study"), "الجدول الدراسي", "حصص الأسبوع في جدول واحد", Icons.Rounded.CalendarViewWeek, "جدول دراسي حصص"),

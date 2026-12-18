@@ -17,7 +17,7 @@ fun ToolHost(id: String, back: () -> Unit, open: (String) -> Unit) {
         "pdf_protect" -> PdfProtect(t, back); "pdf_unlock" -> PdfUnlock(t, back)
         "zip" -> ZipTool(t, back); "unzip" -> UnzipTool(t, back); "img_convert" -> ImgConvert(t, back)
         "img_compress" -> ImgCompress(t, back); "img_resize" -> ImgResize(t, back); "img_crop" -> ImgCrop(t, back)
-        "img_rotate" -> ImgRotate(t, back); "img_enhance" -> ImgEnhance(t, back); "img_bg" -> ImgBackground(t, back)
+        "img_rotate" -> ImgRotate(t, back); "img_merge" -> ImgMerge(t, back); "citation" -> Citation(t, back); "img_enhance" -> ImgEnhance(t, back); "img_bg" -> ImgBackground(t, back)
         "img_batch" -> ImgBatch(t, back); "id_photo" -> IdPhoto(t, back)
         "gpa" -> GpaTool(t, back); "percent" -> PercentTool(t, back); "timetable" -> TimetableTool(t, back)
         "exams" -> ExamsTool(t, back); "homework" -> HomeworkTool(t, back); "attendance" -> AttendanceTool(t, back); "grades" -> GradesTool(t, back)

@@ -344,3 +344,47 @@ fun CurrencyTool(t: Tool, back: () -> Unit) {
         Hint("يتصل بالإنترنت فقط عند الضغط على التحديث (مصدر الأسعار: ExchangeRate-API المجانية). الأسعار استرشادية وليست أسعار تنفيذ البنوك.")
     }
 }
+
+/** Formats one source as APA 7 or MLA 9; Arabic fields get Arabic commas. */
+object Cite {
+    fun make(style: Int, kind: Int, author: String, year: String, title: String, where: String, url: String): String {
+        val ar = (author + title + where).any { it in '\u0600'..'\u06FF' }
+        val cm = if (ar) "،" else ","
+        val a = author.trim().trimEnd('.').ifEmpty { if (ar) "مؤلف غير معروف" else "Anonymous" }; val y = year.trim().ifEmpty { if (ar) "د.ت" else "n.d." }
+        val ti = title.trim(); val w = where.trim(); val u = url.trim()
+        fun tail(vararg p: String) = p.filter { it.isNotEmpty() }
+        return if (style == 0) when (kind) {
+            0 -> (listOf("$a. ($y). $ti.") + tail(if (w.isEmpty()) "" else "$w.")).joinToString(" ")
+            1 -> (listOf("$a. ($y). $ti.") + tail(if (w.isEmpty()) "" else "$w.", u)).joinToString(" ")
+            else -> (listOf("$a. ($y). $ti.") + tail(if (w.isEmpty()) "" else "$w.", u)).joinToString(" ")
+        } else when (kind) {
+            0 -> "$a. $ti." + (if (w.isEmpty()) " $y." else " $w$cm $y.")
+            else -> "$a. \"$ti.\" " + tail(w, y, u).joinToString("$cm ") + "."
+        }
+    }
+}
+
+@Composable
+fun Citation(t: Tool, back: () -> Unit) {
+    var style by remember { mutableIntStateOf(0) }; var kind by remember { mutableIntStateOf(0) }
+    var author by remember { mutableStateOf("") }; var year by remember { mutableStateOf("") }; var title by remember { mutableStateOf("") }
+    var where by remember { mutableStateOf("") }; var url by remember { mutableStateOf("") }
+    val list = remember { mutableStateListOf<String>() }
+    ToolScreen(t, back) {
+        Panel {
+            Segmented(listOf("APA", "MLA"), style) { style = it }
+            Segmented(listOf("كتاب", "موقع", "مقال"), kind) { kind = it }
+            TextField2("المؤلف (اسم العائلة ثم الاسم)", author, { author = it })
+            TextField2("السنة", year, { year = it })
+            TextField2("العنوان", title, { title = it })
+            TextField2(listOf("الناشر", "اسم الموقع", "اسم المجلة")[kind], where, { where = it })
+            if (kind != 0) TextField2("الرابط", url, { url = it })
+        }
+        if (title.isNotBlank()) {
+            val c = Cite.make(style, kind, author, year, title, where, url)
+            TextResult(c)
+            PrimaryButton("أضف إلى قائمة المراجع") { if (c !in list) list.add(c); title = ""; url = "" }
+        }
+        if (list.isNotEmpty()) { Text("قائمة المراجع (${list.size})", style = MaterialTheme.typography.titleSmall); TextResult(list.sorted().joinToString("\n\n")) }
+    }
+}

@@ -67,7 +67,7 @@ object Incoming {
     fun toolsFor(kinds: Set<String>): List<String> {
         val by = mapOf(
             "pdf" to listOf("pdf_compress", "pdf_merge", "pdf_word", "ocr", "pdf_img", "pdf_split", "pdf_protect", "pdf_excel", "pdf_rotate", "pdf_extract"),
-            "image" to listOf("img_pdf", "img_compress", "ocr", "img_bg", "img_resize", "img_convert", "img_enhance", "id_photo", "img_crop"),
+            "image" to listOf("img_pdf", "img_merge", "img_compress", "ocr", "img_bg", "img_resize", "img_convert", "img_enhance", "id_photo", "img_crop"),
             "word" to listOf("word_pdf"), "excel" to listOf("excel_pdf"), "ppt" to listOf("ppt_pdf"), "zip" to listOf("unzip"),
         )
         val common = kinds.map { by[it].orEmpty() }.reduceOrNull { a, b -> a.filter { it in b } }.orEmpty()

@@ -87,6 +87,9 @@ class EnginesTest {
         assertEquals(400, ImageEngine.resize(bmp, 400, 400, true).width)
         assertEquals(600, ImageEngine.cropRatio(bmp, 1f, 1f).width)
         assertEquals(600, ImageEngine.rotate(bmp, 90f).width)
+        val tall = Bitmap.createBitmap(400, 600, Bitmap.Config.ARGB_8888)
+        ImageEngine.merge(listOf(bmp, tall), true, 24).let { assertEquals(448, it.width); assertEquals(972, it.height) }
+        ImageEngine.merge(listOf(bmp, tall), false, 0).let { assertEquals(600, it.height); assertEquals(1200, it.width) }
         val small = ImageEngine.compressToSize(bmp, 30, File(dir, "c.jpg")); assertTrue(small.length() <= 30 * 1024)
         assertTrue(ImageEngine.save(bmp, ImageEngine.Fmt.WEBP, 80, File(dir, "w.webp")).length() > 0)
         assertEquals(472, ImageEngine.idPhoto(bmp, 40f, 60f, Color.WHITE).width)
