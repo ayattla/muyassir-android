@@ -73,6 +73,7 @@ object Tools {
         Tool("timetable", listOf("study"), "الجدول الدراسي", "حصص الأسبوع في جدول واحد", Icons.Rounded.CalendarViewWeek, "جدول دراسي حصص"),
         Tool("exams", listOf("study"), "جدول الاختبارات", "مع عد تنازلي وتذكير", Icons.AutoMirrored.Rounded.EventNote, "اختبارات امتحانات"),
         Tool("homework", listOf("study"), "تنظيم الواجبات", "حسب المادة وموعد التسليم", Icons.AutoMirrored.Rounded.Assignment, "واجبات"),
+        Tool("groups", listOf("study"), "القرعة وتقسيم المجموعات", "اختيار طالب عشوائيا أو توزيع الفصل على مجموعات", Icons.Rounded.Groups, "قرعة عشوائي مجموعات فرق تقسيم طلاب سحب اسم"),
         Tool("attendance", listOf("study"), "متابعة الحضور", "سجل حضور وغياب الطلاب", Icons.Rounded.HowToReg, "حضور غياب طلاب"),
         Tool("grades", listOf("study"), "كشف الدرجات", "رصد درجات الطلاب وتصديرها Excel وPDF", Icons.Rounded.Grading, "درجات كشف رصد طلاب معلم"),
         Tool("quiz_maker", listOf("study"), "إنشاء الاختبارات", "أسئلة اختيار وصح وخطأ إلى PDF", Icons.Rounded.Quiz, "انشاء اختبار اسئلة"),

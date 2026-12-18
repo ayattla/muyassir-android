@@ -388,3 +388,32 @@ fun Citation(t: Tool, back: () -> Unit) {
         if (list.isNotEmpty()) { Text("قائمة المراجع (${list.size})", style = MaterialTheme.typography.titleSmall); TextResult(list.sorted().joinToString("\n\n")) }
     }
 }
+
+@Composable
+fun GroupsTool(t: Tool, back: () -> Unit) {
+    var s by remember { mutableStateOf(Store.obj("groups").optString("names")) }
+    var mode by remember { mutableIntStateOf(0) }; var count by remember { mutableStateOf("4") }
+    var picked by remember { mutableStateOf<String?>(null) }; val used = remember { mutableStateListOf<String>() }
+    var result by remember { mutableStateOf<List<List<String>>>(emptyList()) }
+    val names = TextTools.names(s)
+    ToolScreen(t, back) {
+        TextField2("أسماء الطلاب (اسم في كل سطر)", s, { s = it; Store.saveObj("groups", org.json.JSONObject().put("names", it)); result = emptyList() }, lines = 8)
+        Text("${names.size} اسم", style = MaterialTheme.typography.bodyMedium)
+        Segmented(listOf("سحب اسم", "عدد المجموعات", "عدد الطلاب في المجموعة"), mode) { mode = it; result = emptyList() }
+        if (mode == 0) {
+            PrimaryButton("اسحب اسما", enabled = names.isNotEmpty()) {
+                Store.used(t.id)
+                val left = names.filter { it !in used }.ifEmpty { used.clear(); names }
+                picked = left.random().also { used.add(it) }
+            }
+            picked?.let { ResultCard("الاسم" to it, listOf("سحب قبل" to "${used.size} من ${names.size}")) }
+        } else {
+            TextField2(if (mode == 1) "عدد المجموعات" else "عدد الطلاب في كل مجموعة", count, { count = it.filter(Char::isDigit) }, keyboard = androidx.compose.ui.text.input.KeyboardType.Number)
+            PrimaryButton("وزع الآن", enabled = names.size >= 2 && (count.toIntOrNull() ?: 0) > 0) {
+                val c = count.toInt(); val n = if (mode == 1) c else (names.size + c - 1) / c
+                result = TextTools.groups(names, n)
+            }
+            if (result.isNotEmpty()) TextResult(result.mapIndexed { i, g -> "المجموعة ${i + 1} (${g.size}):\n" + g.joinToString("\n") }.joinToString("\n\n"))
+        }
+    }
+}

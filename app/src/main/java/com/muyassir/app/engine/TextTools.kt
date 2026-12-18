@@ -1,6 +1,14 @@
 package com.muyassir.app.engine
 
 object TextTools {
+    /** Clean name list: one per line, trimmed, no blanks or repeats. */
+    fun names(s: String) = s.lines().map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+    /** Shuffles and deals the names into [n] groups whose sizes differ by one at most. */
+    fun groups(names: List<String>, n: Int, rnd: kotlin.random.Random = kotlin.random.Random.Default): List<List<String>> {
+        val k = n.coerceIn(1, names.size.coerceAtLeast(1)); val sh = names.shuffled(rnd)
+        return List(k) { g -> sh.filterIndexed { i, _ -> i % k == g } }
+    }
+
     data class Counts(val words: Int, val chars: Int, val charsNoSpaces: Int, val lines: Int, val sentences: Int, val paragraphs: Int, val readMinutes: Double)
 
     fun count(s: String): Counts {

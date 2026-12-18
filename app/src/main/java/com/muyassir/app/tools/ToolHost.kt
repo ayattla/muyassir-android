@@ -20,7 +20,7 @@ fun ToolHost(id: String, back: () -> Unit, open: (String) -> Unit) {
         "img_rotate" -> ImgRotate(t, back); "img_merge" -> ImgMerge(t, back); "citation" -> Citation(t, back); "img_enhance" -> ImgEnhance(t, back); "img_bg" -> ImgBackground(t, back)
         "img_batch" -> ImgBatch(t, back); "id_photo" -> IdPhoto(t, back)
         "gpa" -> GpaTool(t, back); "percent" -> PercentTool(t, back); "timetable" -> TimetableTool(t, back)
-        "exams" -> ExamsTool(t, back); "homework" -> HomeworkTool(t, back); "attendance" -> AttendanceTool(t, back); "grades" -> GradesTool(t, back)
+        "exams" -> ExamsTool(t, back); "homework" -> HomeworkTool(t, back); "attendance" -> AttendanceTool(t, back); "groups" -> GroupsTool(t, back); "grades" -> GradesTool(t, back)
         "quiz_maker" -> QuizMaker(t, back); "worksheet" -> WorksheetTool(t, back); "flashcards" -> FlashcardsTool(t, back)
         "study_timer" -> StudyTimer(t, back); "certificate" -> CertificateTool(t, back)
         "vat" -> VatTool(t, back); "salary" -> SalaryTool(t, back); "eos" -> EosTool(t, back); "leave" -> LeaveTool(t, back)
