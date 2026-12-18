@@ -133,6 +133,8 @@ class P0ToolsTest {
 
     // ---------- documents ----------
     @Test fun quotePdf() { launch("quote"); input("الوصف", "تصميم شعار"); input("الكمية", "1"); input("السعر", "500"); click("إنشاء عرض السعر"); waitResults() }
+    @Test fun invoicePdf() { launch("invoice"); input("اسم المنشأة", "متجر الاختبار"); input("اسم العميل", "عميل"); input("الوصف", "خدمة"); input("الكمية", "2"); input("السعر", "100"); waitText("230.00"); click("إنشاء الفاتورة"); waitResults() }
+    @Test fun cvPdf() { launch("cv"); input("الاسم الكامل", "فواز أحمد"); input("المسمى أو التخصص", "مطور"); input("المهارات", "تصميم، برمجة"); click("إنشاء السيرة الذاتية"); waitResults() }
     @Test fun letterPdf() { launch("letter"); input("الموضوع", "طلب إجازة"); input("نص الخطاب", "أرجو الموافقة على إجازتي."); click("إنشاء PDF"); waitResults() }
     @Test fun textToPdf() { launch("text_pdf"); input("النص", "فقرة عربية للاختبار"); click("إنشاء PDF"); waitResults() }
     @Test fun signPdf() {
